@@ -19,6 +19,8 @@ jobs:
           username: ${{ secrets.FTP_USERNAME }}
           password: ${{ secrets.FTP_PASSWORD }}
           protocol: ftps
+          security: loose
+          server-dir: httpdocs/
           # Ignoriert Git-, Workflow- und Editor-Dateien beim Hochladen
           exclude: |
             **/.git*
