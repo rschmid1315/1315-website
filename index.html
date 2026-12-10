@@ -48,12 +48,35 @@
       font-size: 1.125rem;
       line-height: 1.7;
     }
+
+    .tool-link {
+      display: inline-flex;
+      margin-top: 1.75rem;
+      padding: 0.75rem 1.1rem;
+      border-radius: 999px;
+      color: #12345a;
+      background: #fff;
+      font-weight: 700;
+      text-decoration: none;
+      transition: transform 160ms ease, background-color 160ms ease;
+    }
+
+    .tool-link:hover {
+      transform: translateY(-2px);
+      background: #eaf2fa;
+    }
+
+    .tool-link:focus-visible {
+      outline: 3px solid #fff;
+      outline-offset: 4px;
+    }
   </style>
 </head>
 <body>
   <main>
     <h1>1315.ch</h1>
-    <p>- under construction -</p>
+
+    <a class="tool-link" href="emom.html">EMOM-Timer öffnen</a>
   </main>
 </body>
 </html>

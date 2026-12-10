@@ -1,0 +1,684 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f3f5f7">
+  <meta name="description" content="Ein einfacher EMOM-Timer für dein Training.">
+  <title>EMOM-Timer – 1315.ch</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: #202a35;
+      background: #f3f5f7;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+      -webkit-font-smoothing: antialiased;
+      --navy: #12345a;
+      --blue: #2a6396;
+      --orange: #ed8b45;
+      --muted: #6d7a88;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      padding: 1.5rem;
+      display: grid;
+      place-items: center;
+      background:
+        radial-gradient(ellipse at 50% 0%, rgb(42 99 150 / 9%), transparent 48%),
+        #f3f5f7;
+    }
+
+    button,
+    input {
+      font: inherit;
+    }
+
+    .app {
+      width: min(100%, 34rem);
+      padding: clamp(1.5rem, 6vw, 2.75rem);
+      border: 1px solid #e3e8ed;
+      border-radius: 1.5rem;
+      background: #fff;
+      box-shadow: 0 18px 55px rgb(32 42 53 / 10%);
+    }
+
+    .topline {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    .brand {
+      color: var(--navy);
+      font-size: 0.9rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-decoration: none;
+    }
+
+    .eyebrow {
+      margin: 0 0 0.4rem;
+      color: var(--blue);
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      color: var(--navy);
+      font-size: clamp(2rem, 8vw, 2.8rem);
+      letter-spacing: -0.06em;
+      line-height: 1;
+    }
+
+    .intro {
+      margin: 0.75rem 0 1.75rem;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    .settings {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    label {
+      display: grid;
+      gap: 0.5rem;
+      color: #445363;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    input {
+      width: 100%;
+      min-width: 0;
+      padding: 0.8rem 0.9rem;
+      border: 1px solid #d5dde5;
+      border-radius: 0.75rem;
+      color: var(--navy);
+      background: #fff;
+      font-size: 1rem;
+      font-weight: 650;
+    }
+
+    input:focus-visible,
+    button:focus-visible,
+    a:focus-visible {
+      outline: 3px solid rgb(42 99 150 / 35%);
+      outline-offset: 3px;
+    }
+
+    input:disabled {
+      color: #798694;
+      background: #f5f7f9;
+    }
+
+    .hint {
+      grid-column: 1 / -1;
+      margin: -0.5rem 0 0;
+      color: var(--muted);
+      font-size: 0.78rem;
+    }
+
+    .timer {
+      position: relative;
+      width: min(100%, 20rem);
+      aspect-ratio: 1;
+      margin: 0 auto 1.25rem;
+      display: grid;
+      place-items: center;
+    }
+
+    .timer svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      transform: rotate(-90deg);
+      overflow: visible;
+    }
+
+    .ring-track,
+    .ring-progress {
+      fill: none;
+      stroke-width: 9;
+    }
+
+    .ring-track {
+      stroke: #edf1f4;
+    }
+
+    .ring-total {
+      stroke: var(--blue);
+    }
+
+    .ring-round {
+      stroke: var(--orange);
+      stroke-width: 7;
+    }
+
+    .ring-progress {
+      stroke-linecap: round;
+      transition: stroke-dashoffset 100ms linear;
+    }
+
+    .timer-content {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      justify-items: center;
+      gap: 0.25rem;
+      text-align: center;
+    }
+
+    .round-label {
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    .round-count {
+      color: var(--navy);
+      font-size: clamp(2.5rem, 12vw, 3.65rem);
+      font-variant-numeric: tabular-nums;
+      font-weight: 800;
+      letter-spacing: -0.07em;
+      line-height: 1.1;
+    }
+
+    .time-label {
+      margin-top: 0.65rem;
+      color: var(--muted);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+    }
+
+    .remaining {
+      color: var(--navy);
+      font-size: 1.7rem;
+      font-variant-numeric: tabular-nums;
+      font-weight: 750;
+      letter-spacing: 0.02em;
+    }
+
+    .status {
+      min-height: 1.6rem;
+      margin: 0 0 1rem;
+      color: var(--muted);
+      text-align: center;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .status.success {
+      color: #258153;
+      font-size: 1.35rem;
+      font-weight: 850;
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+    }
+
+    .controls button {
+      min-height: 3.2rem;
+      border: 0;
+      border-radius: 0.8rem;
+      cursor: pointer;
+      font-weight: 750;
+      transition: transform 140ms ease, background-color 140ms ease;
+    }
+
+    .controls button:hover:not(:disabled) {
+      transform: translateY(-1px);
+    }
+
+    .primary {
+      grid-column: 1 / -1;
+      color: #fff;
+      background: var(--navy);
+    }
+
+    .primary:hover:not(:disabled) {
+      background: #1b4a78;
+    }
+
+    .secondary {
+      color: var(--navy);
+      background: #edf2f6;
+    }
+
+    .secondary:hover:not(:disabled) {
+      background: #e2eaf1;
+    }
+
+    .controls button:disabled {
+      cursor: not-allowed;
+      opacity: 0.48;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.6rem 1.2rem;
+      margin: 1.4rem 0 0;
+      color: var(--muted);
+      font-size: 0.78rem;
+    }
+
+    .legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .dot {
+      width: 0.55rem;
+      height: 0.55rem;
+      border-radius: 50%;
+      background: var(--blue);
+    }
+
+    .dot.orange {
+      background: var(--orange);
+    }
+
+    .confetti {
+      position: fixed;
+      z-index: 5;
+      top: -1rem;
+      left: var(--x);
+      width: 0.6rem;
+      height: 0.85rem;
+      border-radius: 2px;
+      background: var(--color);
+      pointer-events: none;
+      animation: fall 2.6s ease-in var(--delay) forwards;
+    }
+
+    @keyframes fall {
+      to {
+        transform: translate3d(var(--drift), 110vh, 0) rotate(720deg);
+        opacity: 0.2;
+      }
+    }
+
+    @media (max-width: 420px) {
+      body {
+        padding: 0.75rem;
+      }
+
+      .app {
+        padding: 1.4rem 1.15rem;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <div class="topline">
+      <a class="brand" href="index.html">1315.CH</a>
+      <p class="eyebrow">Trainingsmodus</p>
+    </div>
+    <h1>EMOM-Timer</h1>
+    <p class="intro">Eine Runde beginnt jede Minute – oder in deinem gewählten Intervall.</p>
+
+    <form id="settings" class="settings">
+      <label for="duration">Gesamtdauer
+        <input id="duration" name="duration" type="text" inputmode="decimal" value="20" placeholder="20 oder 20:00" autocomplete="off" aria-describedby="format-hint">
+      </label>
+      <label for="repetitions">Wiederholungen
+        <input id="repetitions" name="repetitions" type="number" min="1" max="86400" step="1" value="20">
+      </label>
+      <p class="hint">
+        Dauer in Minuten (z. B. 20) oder als mm:ss (z. B. 20:00).
+        <span id="interval-hint">Intervall pro Wiederholung: ca. 01:00.</span>
+      </p>
+    </form>
+
+    <section class="timer" aria-label="Trainingsfortschritt">
+      <svg viewBox="0 0 240 240" aria-hidden="true">
+        <circle class="ring-track" cx="120" cy="120" r="106"></circle>
+        <circle id="total-ring" class="ring-progress ring-total" cx="120" cy="120" r="106"></circle>
+        <circle class="ring-track" cx="120" cy="120" r="83"></circle>
+        <circle id="round-ring" class="ring-progress ring-round" cx="120" cy="120" r="83"></circle>
+      </svg>
+      <div class="timer-content" aria-live="polite">
+        <span class="round-label">Wiederholung</span>
+        <strong id="round-count" class="round-count">0 / 20</strong>
+        <span class="time-label">Verbleibend</span>
+        <time id="remaining" class="remaining">20:00</time>
+      </div>
+    </section>
+
+    <p id="status" class="status" role="status">Bereit, wenn du es bist.</p>
+    <div class="controls">
+      <button id="start" class="primary" type="button">Training starten</button>
+      <button id="pause" class="secondary" type="button" disabled>Pause</button>
+      <button id="cancel" class="secondary" type="button" disabled>Abbrechen</button>
+    </div>
+    <p class="legend">
+      <span><i class="dot"></i> Gesamtdauer</span>
+      <span><i class="dot orange"></i> Aktuelles Intervall</span>
+    </p>
+  </main>
+
+  <script>
+    const durationInput = document.querySelector("#duration");
+    const repetitionsInput = document.querySelector("#repetitions");
+    const startButton = document.querySelector("#start");
+    const pauseButton = document.querySelector("#pause");
+    const cancelButton = document.querySelector("#cancel");
+    const statusText = document.querySelector("#status");
+    const roundCount = document.querySelector("#round-count");
+    const remainingDisplay = document.querySelector("#remaining");
+    const totalRing = document.querySelector("#total-ring");
+    const roundRing = document.querySelector("#round-ring");
+    const intervalHint = document.querySelector("#interval-hint");
+    const settingsForm = document.querySelector("#settings");
+    const totalCircumference = 2 * Math.PI * 106;
+    const roundCircumference = 2 * Math.PI * 83;
+
+    let totalSeconds = 20 * 60;
+    let repetitions = 20;
+    let intervalSeconds = totalSeconds / repetitions;
+    let elapsedBeforeStart = 0;
+    let startedAt = 0;
+    let timerId = null;
+    let lastAnnouncedRound = 0;
+    let audioContext = null;
+    let state = "idle";
+
+    totalRing.style.strokeDasharray = totalCircumference;
+    roundRing.style.strokeDasharray = roundCircumference;
+
+    function parseDuration(value) {
+      const input = value.trim();
+      if (/^\d+(?:[.,]\d+)?$/.test(input)) {
+        return Math.round(Number(input.replace(",", ".")) * 60);
+      }
+
+      const match = input.match(/^(\d+):([0-5]?\d)$/);
+      if (match) {
+        return Number(match[1]) * 60 + Number(match[2]);
+      }
+      return NaN;
+    }
+
+    function formatTime(seconds) {
+      const safeSeconds = Math.max(0, Math.ceil(seconds));
+      const hours = Math.floor(safeSeconds / 3600);
+      const minutes = Math.floor((safeSeconds % 3600) / 60);
+      const remainingSeconds = safeSeconds % 60;
+      if (hours > 0) {
+        return `${hours}:${String(minutes).padStart(2, "0")}:${String(remainingSeconds).padStart(2, "0")}`;
+      }
+      return `${String(minutes).padStart(2, "0")}:${String(remainingSeconds).padStart(2, "0")}`;
+    }
+
+    function updateIntervalHint() {
+      const duration = parseDuration(durationInput.value);
+      const rounds = Number(repetitionsInput.value);
+      if (Number.isInteger(duration) && duration > 0 && duration <= 86400
+        && Number.isInteger(rounds) && rounds > 0 && rounds <= duration) {
+        intervalHint.textContent = `Intervall pro Wiederholung: ca. ${formatTime(duration / rounds)}.`;
+      } else {
+        intervalHint.textContent = "Intervall wird nach Eingabe berechnet.";
+      }
+    }
+
+    function setStatus(message, success) {
+      statusText.textContent = message;
+      statusText.classList.toggle("success", Boolean(success));
+    }
+
+    function updateRings(elapsed) {
+      const totalProgress = Math.min(elapsed / totalSeconds, 1);
+      const roundProgress = elapsed >= totalSeconds
+        ? 1
+        : (elapsed % intervalSeconds) / intervalSeconds;
+      totalRing.style.strokeDashoffset = totalCircumference * totalProgress;
+      roundRing.style.strokeDashoffset = roundCircumference * roundProgress;
+    }
+
+    function render(elapsed) {
+      const currentRound = state === "idle" && elapsed === 0
+        ? 0
+        : Math.min(repetitions, Math.floor(elapsed / intervalSeconds) + 1);
+      roundCount.textContent = `${currentRound} / ${repetitions}`;
+      remainingDisplay.textContent = formatTime(totalSeconds - elapsed);
+      remainingDisplay.dateTime = `PT${Math.ceil(Math.max(0, totalSeconds - elapsed))}S`;
+      updateRings(elapsed);
+    }
+
+    function playBeep() {
+      if (!audioContext || audioContext.state !== "running") {
+        return;
+      }
+      const oscillator = audioContext.createOscillator();
+      const gain = audioContext.createGain();
+      const now = audioContext.currentTime;
+      oscillator.type = "sine";
+      oscillator.frequency.setValueAtTime(880, now);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(0.12, now + 0.012);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.14);
+      oscillator.connect(gain);
+      gain.connect(audioContext.destination);
+      oscillator.start(now);
+      oscillator.stop(now + 0.15);
+    }
+
+    async function enableAudio() {
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) {
+        setStatus("Audio wird von diesem Browser nicht unterstützt.");
+        return false;
+      }
+      if (!audioContext || audioContext.state === "closed") {
+        audioContext = new AudioContextClass();
+      }
+      await audioContext.resume();
+      return audioContext.state === "running";
+    }
+
+    function updateControls() {
+      const active = state === "starting" || state === "running" || state === "paused";
+      durationInput.disabled = active;
+      repetitionsInput.disabled = active;
+      startButton.textContent = state === "paused" || state === "finished" ? "Nochmal starten" : "Training starten";
+      startButton.disabled = state === "starting" || state === "running";
+      pauseButton.disabled = state !== "running";
+      pauseButton.textContent = state === "paused" ? "Pausiert" : "Pause";
+      cancelButton.disabled = !active;
+    }
+
+    function completeTraining() {
+      clearInterval(timerId);
+      timerId = null;
+      elapsedBeforeStart = totalSeconds;
+      state = "finished";
+      render(totalSeconds);
+      setStatus("Yeah! Training geschafft!", true);
+      updateControls();
+      celebrate();
+    }
+
+    function tick() {
+      const elapsed = Math.min(totalSeconds, elapsedBeforeStart + (performance.now() - startedAt) / 1000);
+      render(elapsed);
+      const currentRound = Math.min(repetitions, Math.floor(elapsed / intervalSeconds) + 1);
+      if (currentRound > lastAnnouncedRound) {
+        lastAnnouncedRound = currentRound;
+        playBeep();
+      }
+      if (elapsed >= totalSeconds) {
+        completeTraining();
+      }
+    }
+
+    function celebrate() {
+      const colors = ["#12345a", "#2a6396", "#ed8b45", "#70b77e", "#f3c969"];
+      for (let index = 0; index < 44; index += 1) {
+        const piece = document.createElement("span");
+        piece.className = "confetti";
+        piece.style.setProperty("--x", `${Math.random() * 100}vw`);
+        piece.style.setProperty("--drift", `${(Math.random() - 0.5) * 180}px`);
+        piece.style.setProperty("--delay", `${Math.random() * 0.55}s`);
+        piece.style.setProperty("--color", colors[index % colors.length]);
+        document.body.append(piece);
+        window.setTimeout(() => piece.remove(), 3300);
+      }
+    }
+
+    function readSettings() {
+      const parsedDuration = parseDuration(durationInput.value);
+      const parsedRepetitions = Number(repetitionsInput.value);
+      if (!Number.isInteger(parsedDuration) || parsedDuration < 1 || parsedDuration > 86400) {
+        durationInput.setCustomValidity("Bitte eine Dauer zwischen 1 Sekunde und 24 Stunden eingeben.");
+        durationInput.reportValidity();
+        durationInput.setCustomValidity("");
+        return false;
+      }
+      if (!Number.isInteger(parsedRepetitions) || parsedRepetitions < 1 || parsedRepetitions > parsedDuration) {
+        repetitionsInput.setCustomValidity(`Bitte 1 bis ${parsedDuration} Wiederholungen eingeben.`);
+        repetitionsInput.reportValidity();
+        repetitionsInput.setCustomValidity("");
+        return false;
+      }
+      totalSeconds = parsedDuration;
+      repetitions = parsedRepetitions;
+      intervalSeconds = totalSeconds / repetitions;
+      updateIntervalHint();
+      return true;
+    }
+
+    async function startTraining() {
+      if (state === "starting" || state === "running") {
+        return;
+      }
+      const startingFresh = state === "idle" || state === "finished";
+      if (startingFresh) {
+        if (!readSettings()) {
+          return;
+        }
+        elapsedBeforeStart = 0;
+        lastAnnouncedRound = 0;
+        render(0);
+      }
+
+      state = "starting";
+      updateControls();
+      let audioReady = false;
+      try {
+        audioReady = await enableAudio();
+      } catch (error) {
+        console.error("Audio konnte nicht aktiviert werden.", error);
+      }
+      if (state !== "starting") {
+        return;
+      }
+      state = "running";
+      startedAt = performance.now();
+      if (!timerId) {
+        timerId = window.setInterval(tick, 50);
+      }
+      if (elapsedBeforeStart === 0) {
+        lastAnnouncedRound = 1;
+        if (audioReady) {
+          playBeep();
+        } else {
+          setStatus("Training läuft – Audio ist nicht verfügbar.");
+        }
+      } else {
+        setStatus("Training läuft. Weiter geht's!");
+      }
+      updateControls();
+    }
+
+    function pauseTraining() {
+      if (state !== "running") {
+        return;
+      }
+      elapsedBeforeStart = Math.min(totalSeconds, elapsedBeforeStart + (performance.now() - startedAt) / 1000);
+      clearInterval(timerId);
+      timerId = null;
+      state = "paused";
+      render(elapsedBeforeStart);
+      setStatus("Pausiert. Atme durch und mach weiter, wenn du bereit bist.");
+      updateControls();
+    }
+
+    function cancelTraining() {
+      clearInterval(timerId);
+      timerId = null;
+      elapsedBeforeStart = 0;
+      lastAnnouncedRound = 0;
+      state = "idle";
+      render(0);
+      setStatus("Training abgebrochen. Du kannst neu starten.");
+      updateControls();
+    }
+
+    startButton.addEventListener("click", startTraining);
+    pauseButton.addEventListener("click", pauseTraining);
+    cancelButton.addEventListener("click", cancelTraining);
+    settingsForm.addEventListener("input", () => {
+      updateIntervalHint();
+      if (state === "idle" || state === "finished") {
+        if (state === "finished") {
+          state = "idle";
+          elapsedBeforeStart = 0;
+          lastAnnouncedRound = 0;
+          setStatus("Bereit, wenn du es bist.");
+          updateControls();
+        }
+        roundCount.textContent = `0 / ${repetitionsInput.value || 0}`;
+        const seconds = parseDuration(durationInput.value);
+        if (Number.isFinite(seconds) && seconds >= 0 && seconds <= 86400) {
+          remainingDisplay.textContent = formatTime(seconds);
+        }
+        updateRings(0);
+      }
+    });
+    settingsForm.addEventListener("submit", (event) => event.preventDefault());
+
+    updateIntervalHint();
+    render(0);
+    updateControls();
+  </script>
+</body>
+</html>
